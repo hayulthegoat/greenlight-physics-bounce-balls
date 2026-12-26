@@ -1,6 +1,6 @@
-# 3D Physics Bounce Balls (v1.0.1) — How to Install & Use
+# 3D Physics Bounce Balls (v1.1.0) — How to Install & Use
 
-Drop-in, physics-simulated 3D glossy balls with **24 built-in brand logos**, **compact tabbed Essential panel**, **one-click Select All / Clear All**, **custom image/photo sphere uploads**, **collision splash FX**, and **zero external dependencies** (works on **Free & PRO** plans of GreenLight Dash).
+Drop-in, physics-simulated 3D glossy **spheres and Matter.js-style pill buttons** with **24 built-in brand logos**, **compact tabbed Essential panel**, **one-click Select All / Clear All**, **custom image/photo uploads**, **collision splash FX**, and **zero external dependencies** (works on **Free & PRO** plans of GreenLight Dash).
 
 ---
 
@@ -19,14 +19,14 @@ Drop-in, physics-simulated 3D glossy balls with **24 built-in brand logos**, **c
 
 Instead of one huge scroll list, use **`Panel Section`** at the top of the Essential panel to jump between 8 focused tabs:
 
-1. **`1. Content & Upload`** — Ball Content, Ball Count, Custom Images, Auto-Use, Image Style, Text Labels
+1. **`1. Content & Upload`** — **`Body Shape`** (`Spheres` / **`Pill Buttons (Matter.js Style)`** / **`Mixed`**), Ball Content, Ball Count, Custom Images, Auto-Use, Image Style, Text Labels
 2. **`2. Brands: Google (7)`** — Toggle Google, Maps, Business, YouTube, Shopping, Lens, Waze
 3. **`3. Brands: AI (7)`** — Toggle ChatGPT, Gemini, Claude, Perplexity, Copilot, Meta AI, Grok
 4. **`4. Brands: Social (8)`** — Toggle Threads, Facebook, LinkedIn, VK, Instagram, X, TikTok, Telegram
 5. **`5. Brands: Korea (2)`** — Toggle Naver, Kakao *(OFF by default)*
 6. **`6. Splash FX & Launch`** — Collision Splash FX, Size, Sensitivity, Color, Launch Motion, Mid-Air Pop
 7. **`7. Physics & Timing`** — Gravity, Bounce, Friction, Squash & Stretch, Auto-Upright, Seed, Duration, Pattern, Exit
-8. **`8. Size & 3D Material`** — Ball Scale, Variance, Floor Margin, Material, Colors, Logo Ratio, Shadow, Gloss, Font
+8. **`8. Size & 3D Material`** — Ball Scale, **`Pill Width`**, Variance, Floor Margin, Material, Colors, Logo Ratio, Shadow, Gloss, Font
 
 ---
 
@@ -76,7 +76,8 @@ Visible across Tabs 1–5, **`Quick Brand Select`** switches all 24 brand checkb
 
 ## 한국어 간단 요약
 
-1. **설치 (v1.0.1)**: `Video Editor → Presets → My presets → Import`에서 **`3D-Physics-Bounce-Balls.zip`** 선택 후 **루트 타임라인**에 드래그 (`Edit sequence` 내부 중첩 금지).
+1. **설치 (v1.1.0)**: `Video Editor → Presets → My presets → Import`에서 **`3D-Physics-Bounce-Balls.zip`** 선택 후 **루트 타임라인**에 드래그 (`Edit sequence` 내부 중첩 금지).
+2. **알약 버튼 / 혼합 모드 (`Body Shape`)**: `1. Content & Upload` 탭에서 **`Spheres` / `Pill Buttons (Matter.js Style)` / `Mixed`** 즉시 전환. `8. Size & 3D Material` 탭의 **`Pill Width`**로 알약 가로 길이 조절 가능.
 2. **해상도 / 비율 자동 적응**:
    - **9:16 (`1080×1920`)**: 기본 프리빌드가 9:16에 맞춰져 있어 드래그 직후 바로 재생 가능.
    - **16:9 (`1920×1080`) 등 다른 비율**: `recipe.frame` 고정 락이 제거되어 있으므로, Essential 패널에서 아무 옵션(`Random Seed`·`Ball Count` 등)을 **1회 변경**하면 현재 캔버스 크기에 맞춰 즉시 자동 재시뮬레이션됨.

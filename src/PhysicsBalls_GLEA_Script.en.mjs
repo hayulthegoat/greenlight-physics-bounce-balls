@@ -96,6 +96,33 @@ const BRAND_COLORS = {
   kakao: '#F59E0B',
 };
 
+const BRAND_LABELS = {
+  google: 'Google',
+  'google-maps': 'Maps',
+  'google-business': 'Business',
+  youtube: 'YouTube',
+  'google-shopping': 'Shopping',
+  'google-lens': 'Lens',
+  waze: 'Waze',
+  chatgpt: 'ChatGPT',
+  gemini: 'Gemini',
+  claude: 'Claude',
+  perplexity: 'Perplexity',
+  copilot: 'Copilot',
+  meta: 'Meta AI',
+  grok: 'Grok',
+  threads: 'Threads',
+  facebook: 'Facebook',
+  linkedin: 'LinkedIn',
+  vk: 'VK',
+  instagram: 'Instagram',
+  x: 'X',
+  tiktok: 'TikTok',
+  telegram: 'Telegram',
+  naver: 'Naver',
+  kakao: 'Kakao',
+};
+
 const VIVID_PALETTE = [
   '#2563EB', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899',
   '#06B6D4', '#F97316', '#14B8A6', '#6366F1', '#84CC16', '#E11D48',
@@ -354,6 +381,171 @@ function makeBallBaseSvg(d, fillColor, ballStyle, innerContent, idx) {
     (innerContent ? '<g clip-path="url(#cp_' + idx + ')">' + innerContent + '</g>' : '') +
     '</svg>'
   );
+}
+
+function estimateTextWidth(str, fontSize) {
+  const s = String(str || '');
+  let em = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    const code = ch.charCodeAt(0);
+    if (code > 0x2e80) em += 0.96; // CJK
+    else if (ch === ' ') em += 0.30;
+    else if (/[ilI1.,:;'!|]/.test(ch)) em += 0.28;
+    else if (/[MWm@]/.test(ch)) em += 0.82;
+    else if (/[A-Z]/.test(ch)) em += 0.66;
+    else em += 0.56;
+  }
+  return em * fontSize;
+}
+
+function makePillBaseSvg(w, h, fillColor, ballStyle, innerContent, idx) {
+  const rw = Math.max(20, w - 3);
+  const rh = Math.max(16, h - 3);
+  const rx = rh / 2;
+  const gradId = 'pb_' + idx;
+  const isGlass = ballStyle === 'glass3d';
+  const fillOpacity = isGlass ? '0.78' : '1';
+  const edgeCol = ballStyle === 'dark3d'
+    ? mixHex(fillColor, '#000000', 0.34)
+    : mixHex(fillColor, '#0F172A', isGlass ? 0.14 : 0.12);
+  const topCol = ballStyle === 'dark3d'
+    ? mixHex(fillColor, '#FFFFFF', 0.16)
+    : mixHex(fillColor, '#FFFFFF', isGlass ? 0.42 : 0.28);
+
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+    '<defs>' +
+    '<linearGradient id="' + gradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+    '<stop offset="0%" stop-color="' + topCol + '" stop-opacity="' + fillOpacity + '"/>' +
+    '<stop offset="56%" stop-color="' + fillColor + '" stop-opacity="' + fillOpacity + '"/>' +
+    '<stop offset="100%" stop-color="' + edgeCol + '" stop-opacity="' + (isGlass ? '0.88' : '1') + '"/>' +
+    '</linearGradient>' +
+    '<clipPath id="pcp_' + idx + '"><rect x="1.5" y="1.5" width="' + fmt(rw, 1) + '" height="' + fmt(rh, 1) + '" rx="' + fmt(rx, 1) + '" ry="' + fmt(rx, 1) + '"/></clipPath>' +
+    '</defs>' +
+    '<rect x="1.5" y="1.5" width="' + fmt(rw, 1) + '" height="' + fmt(rh, 1) + '" rx="' + fmt(rx, 1) + '" ry="' + fmt(rx, 1) + '" fill="url(#' + gradId + ')"/>' +
+    (innerContent ? '<g clip-path="url(#pcp_' + idx + ')">' + innerContent + '</g>' : '') +
+    '</svg>'
+  );
+}
+
+function makePillShadeOverlaySvg(w, h, ballStyle, shineStrength, idx) {
+  const rw = Math.max(20, w - 3);
+  const rh = Math.max(16, h - 3);
+  const rx = rh / 2;
+  const shine = clamp(shineStrength, 0, 1.2);
+  const isGlass = ballStyle === 'glass3d';
+  const isDark = ballStyle === 'dark3d';
+  const isVivid = ballStyle === 'vivid3d';
+
+  const shadeColor = isDark ? '#020617' : isVivid ? '#0F172A' : '#334155';
+  const shadeMax = isDark ? 0.34 : isGlass ? 0.18 : isVivid ? 0.20 : 0.14;
+  const rimOp = isGlass ? 0.78 : isDark ? 0.38 : isVivid ? 0.36 : 0.50;
+  const rimStroke = isDark ? '#94A3B8' : isGlass ? '#FFFFFF' : '#CBD5E1';
+  const specPeak = clamp((isGlass ? 0.72 : isDark ? 0.28 : isVivid ? 0.44 : 0.56) * shine, 0, 0.85);
+  const bounceOp = clamp((isGlass ? 0.32 : isDark ? 0.16 : isVivid ? 0.22 : 0.26) * shine, 0, 0.5);
+
+  const glossPad = Math.max(6, Math.round(rh * 0.18));
+  const glossW = Math.max(16, rw - glossPad * 2);
+  const glossH = Math.max(6, Math.round(rh * 0.34));
+
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+    '<defs>' +
+    '<linearGradient id="psh_' + idx + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+    '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+    '<stop offset="56%" stop-color="' + shadeColor + '" stop-opacity="0"/>' +
+    '<stop offset="100%" stop-color="' + shadeColor + '" stop-opacity="' + fmt(shadeMax, 2) + '"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="psp_' + idx + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+    '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="' + fmt(specPeak, 2) + '"/>' +
+    '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+    '</linearGradient>' +
+    '<clipPath id="pscp_' + idx + '"><rect x="1.5" y="1.5" width="' + fmt(rw, 1) + '" height="' + fmt(rh, 1) + '" rx="' + fmt(rx, 1) + '" ry="' + fmt(rx, 1) + '"/></clipPath>' +
+    '</defs>' +
+    '<g clip-path="url(#pscp_' + idx + ')">' +
+    '<rect x="1.5" y="1.5" width="' + fmt(rw, 1) + '" height="' + fmt(rh, 1) + '" rx="' + fmt(rx, 1) + '" ry="' + fmt(rx, 1) + '" fill="url(#psh_' + idx + ')"/>' +
+    '<rect x="' + fmt(1.5 + glossPad, 1) + '" y="' + fmt(1.5 + rh * 0.06, 1) + '" width="' + fmt(glossW, 1) + '" height="' + fmt(glossH, 1) + '" rx="' + fmt(glossH / 2, 1) + '" fill="url(#psp_' + idx + ')"/>' +
+    '<rect x="' + fmt(1.5 + glossPad * 1.4, 1) + '" y="' + fmt(h - 1.5 - rh * 0.14, 1) + '" width="' + fmt(Math.max(12, rw - glossPad * 2.8), 1) + '" height="' + fmt(Math.max(4, rh * 0.08), 1) + '" rx="' + fmt(rh * 0.04, 1) + '" fill="#FFFFFF" fill-opacity="' + fmt(bounceOp, 2) + '"/>' +
+    '</g>' +
+    '<rect x="1.5" y="1.5" width="' + fmt(rw, 1) + '" height="' + fmt(rh, 1) + '" rx="' + fmt(rx, 1) + '" ry="' + fmt(rx, 1) + '" fill="none" stroke="' + rimStroke + '" stroke-opacity="' + fmt(rimOp, 2) + '" stroke-width="' + (isGlass ? '2.6' : '2') + '"/>' +
+    '</svg>'
+  );
+}
+
+function makePillLogoInner(logoKey, label, w, h, logoScale, ballFill, ballStyle, fontFamily) {
+  const iconD = Math.max(24, Math.round(h * clamp(logoScale * 1.25, 0.56, 0.84)));
+  const padLeft = Math.round(h * 0.18);
+  const gap = Math.round(h * 0.16);
+  const iconInner = makeLogoInner(logoKey, iconD, 0.72, ballFill, ballStyle);
+  const iconX = padLeft;
+  const iconY = Math.round((h - iconD) / 2);
+
+  const darkBg = ballStyle === 'dark3d' || isDarkHex(ballFill);
+  const textColor = darkBg ? '#FFFFFF' : '#0F172A';
+  const safeFont = escXml(fontFamily || 'Pretendard');
+  const text = String(label || BRAND_LABELS[logoKey] || logoKey).trim();
+  const fontSize = Math.max(16, Math.round(h * 0.36));
+  const textX = iconX + iconD + gap;
+  const textY = h / 2 + fontSize * 0.35;
+
+  return (
+    '<g transform="translate(' + iconX + ',' + iconY + ')">' + iconInner + '</g>' +
+    '<text x="' + fmt(textX, 1) + '" y="' + fmt(textY, 1) +
+    '" text-anchor="start" fill="' + textColor +
+    '" font-family="' + safeFont + ', sans-serif" font-weight="800" font-size="' + fontSize + '">' +
+    escXml(text) + '</text>'
+  );
+}
+
+function makePillTextInner(label, w, h, fontFamily, ballFill, ballStyle) {
+  const text = String(label || '').trim() || 'PRO';
+  const darkBg = ballStyle === 'dark3d' || isDarkHex(ballFill);
+  const textColor = darkBg ? '#FFFFFF' : '#0F172A';
+  const safeFont = escXml(fontFamily || 'Pretendard');
+  const fontSize = Math.max(16, Math.round(h * 0.38));
+  return (
+    '<text x="' + fmt(w / 2, 1) + '" y="' + fmt(h / 2 + fontSize * 0.35, 1) +
+    '" text-anchor="middle" fill="' + textColor +
+    '" font-family="' + safeFont + ', sans-serif" font-weight="800" font-size="' + fontSize + '">' +
+    escXml(text) + '</text>'
+  );
+}
+
+function closestPtsSegments(p1x, p1y, q1x, q1y, p2x, p2y, q2x, q2y) {
+  const d1x = q1x - p1x, d1y = q1y - p1y;
+  const d2x = q2x - p2x, d2y = q2y - p2y;
+  const rx = p1x - p2x, ry = p1y - p2y;
+  const a = d1x * d1x + d1y * d1y;
+  const e = d2x * d2x + d2y * d2y;
+  const f = d2x * rx + d2y * ry;
+  let s = 0, t = 0;
+  if (a <= 1e-6 && e <= 1e-6) {
+    s = 0; t = 0;
+  } else if (a <= 1e-6) {
+    s = 0; t = clamp(f / e, 0, 1);
+  } else {
+    const c = d1x * rx + d1y * ry;
+    if (e <= 1e-6) {
+      t = 0; s = clamp(-c / a, 0, 1);
+    } else {
+      const b = d1x * d2x + d1y * d2y;
+      const denom = a * e - b * b;
+      s = denom !== 0 ? clamp((b * f - c * e) / denom, 0, 1) : 0;
+      t = (b * s + f) / e;
+      if (t < 0) {
+        t = 0; s = clamp(-c / a, 0, 1);
+      } else if (t > 1) {
+        t = 1; s = clamp((b - c) / a, 0, 1);
+      }
+    }
+  }
+  return {
+    ax: p1x + d1x * s,
+    ay: p1y + d1y * s,
+    bx: p2x + d2x * t,
+    by: p2y + d2y * t,
+  };
 }
 
 function makeLogoInner(logoKey, d, logoScale, ballFill, ballStyle) {
@@ -624,6 +816,18 @@ export default {
 
     // --- Tab 1: Content & Upload ---
     {
+      key: 'bodyShape',
+      type: 'select',
+      label: 'Body Shape',
+      default: 'sphere',
+      showIf: SHOW_CONTENT,
+      options: [
+        { value: 'sphere', label: 'Spheres (Circles)' },
+        { value: 'pill', label: 'Pill Buttons (Matter.js Style)' },
+        { value: 'mixed', label: 'Mixed (Spheres + Pills)' },
+      ],
+    },
+    {
       key: 'contentMode',
       type: 'select',
       label: 'Ball Content',
@@ -767,6 +971,7 @@ export default {
 
     // --- Tab 8: Size & 3D Material ---
     { key: 'ballScale', type: 'range', label: 'Ball Scale', default: 1.0, min: 0.55, max: 1.6, step: 0.05, showIf: SHOW_STYLE },
+    { key: 'pillWidth', type: 'range', label: 'Pill Width', default: 1.0, min: 0.65, max: 1.6, step: 0.05, showIf: SHOW_STYLE },
     { key: 'sizeVariance', type: 'range', label: 'Size Variance', default: 0.2, min: 0, max: 0.45, step: 0.02, showIf: SHOW_STYLE },
     { key: 'floorOffsetPct', type: 'range', label: 'Floor Margin', default: 6, min: 0, max: 40, step: 1, suffix: '%', showIf: SHOW_STYLE },
     {
@@ -811,6 +1016,7 @@ export default {
     const warnings = [];
 
     const S = {
+      bodyShape: rawS.bodyShape === 'pill' || rawS.bodyShape === 'mixed' ? rawS.bodyShape : 'sphere',
       contentMode: rawS.contentMode || 'brands',
       autoUseMedia: rawS.autoUseMedia !== false,
       mediaFitMode: rawS.mediaFitMode || 'logo',
@@ -835,6 +1041,7 @@ export default {
       trapdoorOut: rawS.trapdoorOut !== false,
       trapdoorLead: clamp(rawS.trapdoorLead !== undefined ? Number(rawS.trapdoorLead) : 1.4, 0.6, 3.0),
       ballScale: clamp(Number(rawS.ballScale) || 1.0, 0.55, 1.6),
+      pillWidth: clamp(rawS.pillWidth !== undefined ? Number(rawS.pillWidth) : 1.0, 0.65, 1.6),
       sizeVariance: clamp(rawS.sizeVariance !== undefined ? Number(rawS.sizeVariance) : 0.2, 0, 0.45),
       floorOffsetPct: clamp(rawS.floorOffsetPct !== undefined ? Number(rawS.floorOffsetPct) : 6, 0, 40),
       ballStyle: rawS.ballStyle || 'white3d',
@@ -921,9 +1128,39 @@ export default {
         sizeMul = 1 + (rand() * 2 - 1) * S.sizeVariance;
       }
       sizeMul = clamp(sizeMul, 0.72, 1.38);
-      const r = Math.max(28, Math.round(baseR * sizeMul));
-      const d = r * 2;
-      const mass = Math.pow(r / Math.max(1, baseR), 3);
+      const isPill = S.bodyShape === 'pill' || (S.bodyShape === 'mixed' && i % 2 === 1);
+      const labelText = labelList[i % Math.max(1, labelList.length)] || 'PRO';
+      const brandLabel = BRAND_LABELS[logoKey] || logoKey;
+      const r = isPill
+        ? Math.max(24, Math.round(baseR * 0.66 * clamp(0.92 + (sizeMul - 1) * 0.35, 0.84, 1.14)))
+        : Math.max(28, Math.round(baseR * sizeMul));
+      const h = r * 2;
+      let w = h;
+      if (isPill) {
+        const fsEst = Math.max(16, Math.round(h * (isLogoMode ? 0.36 : 0.38)));
+        if (isLogoMode) {
+          const iconD = Math.max(24, Math.round(h * clamp(S.logoScale * 1.25, 0.56, 0.84)));
+          const tw = estimateTextWidth(brandLabel, fsEst);
+          w = Math.round((h * 0.42 + iconD + h * 0.16 + tw) * S.pillWidth);
+        } else if (mode === 'customText') {
+          const tw = estimateTextWidth(labelText, fsEst);
+          w = Math.round((tw + h * 0.92) * S.pillWidth);
+        } else if (mode === 'customMedia') {
+          w = Math.round(h * 2.15 * S.pillWidth);
+        } else {
+          w = Math.round(h * 2.35 * S.pillWidth);
+        }
+        const maxPillW = Math.max(h + 24, Math.round((rightX - leftX) * 0.62));
+        w = Math.round(clamp(w, h + 30, maxPillW));
+      }
+      const d = h;
+      const hl = isPill ? Math.max(0, (w - h) / 2) : 0;
+      const mass = isPill
+        ? Math.max(0.55, (w * h) / Math.max(1, Math.PI * baseR * baseR))
+        : Math.pow(r / Math.max(1, baseR), 3);
+      const inertia = isPill
+        ? Math.max(100, (mass * (w * w + h * h)) / 12)
+        : Math.max(100, 0.5 * mass * r * r);
 
       let spawnT = 0.15;
       if (S.dropPattern === 'twoWave') {
@@ -955,13 +1192,14 @@ export default {
         startVy = -Math.sqrt(2 * S.gravity * H * (0.58 + rand() * 0.22));
       } else if (S.launchMode === 'sideThrow') {
         const fromLeft = i % 2 === 0;
-        startX = fromLeft ? leftX - r * 1.1 : rightX + r * 1.1;
+        startX = fromLeft ? leftX - (hl + r) * 1.1 : rightX + (hl + r) * 1.1;
         startY = -H * 0.35 + rand() * (H * 0.40);
         startVx = (fromLeft ? 1 : -1) * (550 + rand() * 420);
         startVy = -(220 + rand() * 260);
       } else {
-        const minX = leftX + r + 8;
-        const maxX = rightX - r - 8;
+        const padX = hl + r + 8;
+        const minX = leftX + padX;
+        const maxX = rightX - padX;
         startX = minX < maxX ? minX + rand() * (maxX - minX) : 0;
       }
 
@@ -980,13 +1218,20 @@ export default {
 
       balls.push({
         i,
+        isPill,
         logoKey,
-        label: labelList[i % Math.max(1, labelList.length)] || 'PRO',
+        brandLabel,
+        label: labelText,
         mediaIdx: validMedia.length ? i % validMedia.length : 0,
         r,
         d,
+        w,
+        h,
+        hl,
         mass,
         invMass: 1 / mass,
+        inertia,
+        invI: 1 / inertia,
         fillColor,
         splashColor,
         spawnT,
@@ -996,8 +1241,8 @@ export default {
         y: startY,
         vx: startVx,
         vy: startVy,
-        theta: (rand() - 0.5) * 1.2,
-        omega: startOmega,
+        theta: isPill ? (rand() - 0.5) * 0.72 : (rand() - 0.5) * 1.2,
+        omega: isPill ? startOmega * 0.55 : startOmega,
         turn: 0,
         tv: 0,
         sqA: 0,
@@ -1084,7 +1329,9 @@ export default {
         const c2 = Math.cos(2 * b.sqDir);
         const sx = clamp(1 + q * (0.78 * c2 - 0.14), 0.62, 1.38);
         const sy = clamp(1 - q * (0.78 * c2 + 0.14), 0.62, 1.38);
-        const outOfView = b.y - b.r > H / 2 + 80;
+        const projHalfH = b.isPill ? Math.abs(Math.sin(b.theta)) * b.hl + b.r : b.r;
+        const projHalfW = b.isPill ? Math.abs(Math.cos(b.theta)) * b.hl + b.r : b.r;
+        const outOfView = b.y - projHalfH > H / 2 + 80;
         const op = outOfView ? 0 : 1;
 
         b.txArr.push(b.x);
@@ -1094,12 +1341,12 @@ export default {
         b.syArr.push(sy);
         b.opArr.push(op);
 
-        const heightUp = Math.max(0, floorY - (b.y + b.r));
+        const heightUp = Math.max(0, floorY - (b.y + projHalfH));
         const k = 1 + heightUp / Math.max(1, b.r * 3);
         const shOp = clamp((S.shadowOpacity / (k * k)) * (1 - opening), 0, 1);
         b.shXArr.push(b.x);
-        b.shSxArr.push((b.r * 2.2 * k) / 256);
-        b.shOpArr.push(b.y < -H / 2 - b.r ? 0 : shOp);
+        b.shSxArr.push((projHalfW * 2.18 * k) / 256);
+        b.shOpArr.push(b.y < -H / 2 - projHalfH ? 0 : shOp);
       }
     }
 
@@ -1154,56 +1401,117 @@ export default {
         b.theta += b.omega * dt;
       }
 
-      const passes = 4;
+      const passes = 5;
       for (let p = 0; p < passes; p++) {
         for (let i = 0; i < N; i++) {
           const b = balls[i];
           if (!b.active) continue;
           const allowWalls = !(S.launchMode === 'sideThrow' && t - b.spawnT < 0.42);
 
-          if (allowWalls && b.x - b.r < leftX) {
-            b.x = leftX + b.r;
-            if (b.vx < 0) {
-              const imp = Math.abs(b.vx);
-              if (p === 0) {
-                applySquash(b, imp, -1, 0);
-                maybeRecordSplash(t, b, leftX + 6, b.y, imp);
+          if (!b.isPill) {
+            if (allowWalls && b.x - b.r < leftX) {
+              b.x = leftX + b.r;
+              if (b.vx < 0) {
+                const imp = Math.abs(b.vx);
+                if (p === 0) {
+                  applySquash(b, imp, -1, 0);
+                  maybeRecordSplash(t, b, leftX + 6, b.y, imp);
+                }
+                b.vx = -b.vx * S.bounce;
+                b.vy *= (1 - S.friction * 0.12);
+                b.omega = clamp(b.omega + (b.vy / b.r) * S.friction * 0.18, -10, 10);
               }
-              b.vx = -b.vx * S.bounce;
-              b.vy *= (1 - S.friction * 0.12);
-              b.omega = clamp(b.omega + (b.vy / b.r) * S.friction * 0.18, -10, 10);
             }
-          }
-          if (allowWalls && b.x + b.r > rightX) {
-            b.x = rightX - b.r;
-            if (b.vx > 0) {
-              const imp = Math.abs(b.vx);
-              if (p === 0) {
-                applySquash(b, imp, 1, 0);
-                maybeRecordSplash(t, b, rightX - 6, b.y, imp);
+            if (allowWalls && b.x + b.r > rightX) {
+              b.x = rightX - b.r;
+              if (b.vx > 0) {
+                const imp = Math.abs(b.vx);
+                if (p === 0) {
+                  applySquash(b, imp, 1, 0);
+                  maybeRecordSplash(t, b, rightX - 6, b.y, imp);
+                }
+                b.vx = -b.vx * S.bounce;
+                b.vy *= (1 - S.friction * 0.12);
+                b.omega = clamp(b.omega - (b.vy / b.r) * S.friction * 0.18, -10, 10);
               }
-              b.vx = -b.vx * S.bounce;
-              b.vy *= (1 - S.friction * 0.12);
-              b.omega = clamp(b.omega - (b.vy / b.r) * S.friction * 0.18, -10, 10);
             }
-          }
-          if (!trapOpen && b.y + b.r > floorY) {
-            b.y = floorY - b.r;
-            if (b.vy > 0) {
-              const imp = Math.abs(b.vy);
-              if (p === 0 && imp > 85) {
-                applySquash(b, imp, 0, 1);
-                maybeRecordSplash(t, b, b.x, floorY - 4, imp);
+            if (!trapOpen && b.y + b.r > floorY) {
+              b.y = floorY - b.r;
+              if (b.vy > 0) {
+                const imp = Math.abs(b.vy);
+                if (p === 0 && imp > 85) {
+                  applySquash(b, imp, 0, 1);
+                  maybeRecordSplash(t, b, b.x, floorY - 4, imp);
+                }
+                b.vy = imp < 45 ? 0 : -b.vy * S.bounce;
+                const surfaceVx = b.vx - b.omega * b.r;
+                const jTan = (-surfaceVx / 3) * clamp(S.friction, 0.05, 0.9);
+                b.vx += jTan;
+                b.omega = clamp(b.omega - (2 * jTan) / Math.max(1, b.r), -10, 10);
+                if (Math.hypot(b.vx, b.vy) < 28) {
+                  b.vx *= 0.85;
+                  b.omega *= 0.78;
+                }
               }
-              b.vy = imp < 45 ? 0 : -b.vy * S.bounce;
-              const surfaceVx = b.vx - b.omega * b.r;
-              const jTan = (-surfaceVx / 3) * clamp(S.friction, 0.05, 0.9);
-              b.vx += jTan;
-              b.omega = clamp(b.omega - (2 * jTan) / Math.max(1, b.r), -10, 10);
-              if (Math.hypot(b.vx, b.vy) < 28) {
-                b.vx *= 0.85;
-                b.omega *= 0.78;
+            }
+          } else {
+            // Pill / Capsule wall & floor contact using both end-cap centers + rigid-body torque
+            const ca = Math.cos(b.theta), sa = Math.sin(b.theta);
+            const sides = [-1, 1];
+            for (let si = 0; si < 2; si++) {
+              const sgn = sides[si];
+              const rx = sgn * b.hl * ca;
+              const ry = sgn * b.hl * sa;
+              const ex = b.x + rx;
+              const ey = b.y + ry;
+
+              const hitPlane = (nx, ny, pen, cx, cy) => {
+                if (pen <= 0) return;
+                b.x += nx * pen * 0.92;
+                b.y += ny * pen * 0.92;
+                const rcx = cx - b.x;
+                const rcy = cy - b.y;
+                const vpx = b.vx - b.omega * rcy;
+                const vpy = b.vy + b.omega * rcx;
+                const vn = vpx * nx + vpy * ny;
+                if (vn >= 0) return;
+                const imp = -vn;
+                if (p === 0 && imp > 85) {
+                  applySquash(b, imp * 0.65, -nx, -ny);
+                  maybeRecordSplash(t, b, cx, cy, imp);
+                }
+                const e = imp < 65 ? 0 : S.bounce * 0.88;
+                const rn = rcx * ny - rcy * nx;
+                const kN = b.invMass + rn * rn * b.invI;
+                const j = (-(1 + e) * vn) / kN;
+                b.vx += j * nx * b.invMass;
+                b.vy += j * ny * b.invMass;
+                b.omega = clamp(b.omega + rn * j * b.invI, -10, 10);
+
+                const tx = -ny, ty = nx;
+                const vt = vpx * tx + vpy * ty;
+                const rt = rcx * ty - rcy * tx;
+                const kT = b.invMass + rt * rt * b.invI;
+                const maxJt = Math.abs(j) * clamp(S.friction * 1.15, 0.08, 0.95);
+                const jt = clamp(-vt / kT, -maxJt, maxJt);
+                b.vx += jt * tx * b.invMass;
+                b.vy += jt * ty * b.invMass;
+                b.omega = clamp(b.omega + rt * jt * b.invI, -10, 10);
+              };
+
+              if (allowWalls && ex - b.r < leftX) {
+                hitPlane(1, 0, leftX - (ex - b.r), leftX + 2, ey);
               }
+              if (allowWalls && ex + b.r > rightX) {
+                hitPlane(-1, 0, (ex + b.r) - rightX, rightX - 2, ey);
+              }
+              if (!trapOpen && ey + b.r > floorY) {
+                hitPlane(0, -1, (ey + b.r) - floorY, ex, floorY - 2);
+              }
+            }
+            if (!trapOpen && Math.hypot(b.vx, b.vy) < 42 && Math.abs(b.omega) < 1.2) {
+              b.vx *= 0.88;
+              b.omega *= 0.78;
             }
           }
         }
@@ -1211,12 +1519,22 @@ export default {
         for (let i = 0; i < N; i++) {
           const a = balls[i];
           if (!a.active) continue;
+          const aCa = Math.cos(a.theta), aSa = Math.sin(a.theta);
           for (let j = i + 1; j < N; j++) {
             const b = balls[j];
             if (!b.active) continue;
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
             const minDist = a.r + b.r;
+            let ax = a.x, ay = a.y, bx = b.x, by = b.y;
+            if (a.isPill || b.isPill) {
+              const bCa = Math.cos(b.theta), bSa = Math.sin(b.theta);
+              const cp = closestPtsSegments(
+                a.x - a.hl * aCa, a.y - a.hl * aSa, a.x + a.hl * aCa, a.y + a.hl * aSa,
+                b.x - b.hl * bCa, b.y - b.hl * bSa, b.x + b.hl * bCa, b.y + b.hl * bSa
+              );
+              ax = cp.ax; ay = cp.ay; bx = cp.bx; by = cp.by;
+            }
+            const dx = bx - ax;
+            const dy = by - ay;
             const distSq = dx * dx + dy * dy;
             if (distSq >= minDist * minDist || distSq < 1e-6) continue;
             const dist = Math.sqrt(distSq);
@@ -1225,35 +1543,56 @@ export default {
             const overlap = minDist - dist;
             const invSum = a.invMass + b.invMass;
 
-            const corr = (overlap * 0.8) / invSum;
+            const corr = (overlap * 0.82) / invSum;
             a.x -= nx * corr * a.invMass;
             a.y -= ny * corr * a.invMass;
             b.x += nx * corr * b.invMass;
             b.y += ny * corr * b.invMass;
 
-            const rvx = b.vx - a.vx;
-            const rvy = b.vy - a.vy;
+            const cx = ax + nx * a.r;
+            const cy = ay + ny * a.r;
+            const rAx = cx - a.x, rAy = cy - a.y;
+            const rBx = cx - b.x, rBy = cy - b.y;
+
+            const vAx = a.vx - a.omega * rAy;
+            const vAy = a.vy + a.omega * rAx;
+            const vBx = b.vx - b.omega * rBy;
+            const vBy = b.vy + b.omega * rBx;
+            const rvx = vBx - vAx;
+            const rvy = vBy - vAy;
             const velAlongNormal = rvx * nx + rvy * ny;
             if (velAlongNormal > 0) continue;
 
-            const e = Math.abs(velAlongNormal) < 55 ? 0 : S.bounce;
-            const jImp = (-(1 + e) * velAlongNormal) / invSum;
+            const e = Math.abs(velAlongNormal) < 60 ? 0 : (a.isPill || b.isPill ? S.bounce * 0.88 : S.bounce);
+            const rAn = a.isPill ? (rAx * ny - rAy * nx) : 0;
+            const rBn = b.isPill ? (rBx * ny - rBy * nx) : 0;
+            const denomN = invSum + (a.isPill ? rAn * rAn * a.invI : 0) + (b.isPill ? rBn * rBn * b.invI : 0);
+            const jImp = (-(1 + e) * velAlongNormal) / denomN;
             a.vx -= jImp * nx * a.invMass;
             a.vy -= jImp * ny * a.invMass;
             b.vx += jImp * nx * b.invMass;
             b.vy += jImp * ny * b.invMass;
+            if (a.isPill) a.omega = clamp(a.omega - rAn * jImp * a.invI, -10, 10);
+            if (b.isPill) b.omega = clamp(b.omega + rBn * jImp * b.invI, -10, 10);
 
             const tx = -ny;
             const ty = nx;
-            const velTan = rvx * tx + rvy * ty - (a.omega * a.r + b.omega * b.r);
+            const velTan = rvx * tx + rvy * ty - (!a.isPill ? a.omega * a.r : 0) - (!b.isPill ? b.omega * b.r : 0);
+            const rAt = a.isPill ? (rAx * ty - rAy * tx) : 0;
+            const rBt = b.isPill ? (rBx * ty - rBy * tx) : 0;
+            const denomT = (a.isPill || b.isPill)
+              ? invSum + (a.isPill ? rAt * rAt * a.invI : 0) + (b.isPill ? rBt * rBt * b.invI : 0)
+              : 3 * invSum;
             const maxJt = Math.abs(jImp) * S.friction;
-            const jt = clamp(-velTan / (3 * invSum), -maxJt, maxJt);
+            const jt = clamp(-velTan / denomT, -maxJt, maxJt);
             a.vx -= jt * tx * a.invMass;
             a.vy -= jt * ty * a.invMass;
             b.vx += jt * tx * b.invMass;
             b.vy += jt * ty * b.invMass;
-            a.omega = clamp(a.omega - (2 * jt * a.invMass) / Math.max(1, a.r), -10, 10);
-            b.omega = clamp(b.omega - (2 * jt * b.invMass) / Math.max(1, b.r), -10, 10);
+            if (a.isPill) a.omega = clamp(a.omega - rAt * jt * a.invI, -10, 10);
+            else a.omega = clamp(a.omega - (2 * jt * a.invMass) / Math.max(1, a.r), -10, 10);
+            if (b.isPill) b.omega = clamp(b.omega + rBt * jt * b.invI, -10, 10);
+            else b.omega = clamp(b.omega - (2 * jt * b.invMass) / Math.max(1, b.r), -10, 10);
             if (Math.hypot(a.vx, a.vy) < 35 && Math.hypot(b.vx, b.vy) < 35) {
               a.omega *= 0.88;
               b.omega *= 0.88;
@@ -1261,10 +1600,11 @@ export default {
 
             if (p === 0) {
               const impSpeed = Math.abs(velAlongNormal);
-              applySquash(a, impSpeed * 0.85, nx, ny);
-              applySquash(b, impSpeed * 0.85, -nx, -ny);
+              const sqMul = (a.isPill || b.isPill) ? 0.55 : 0.85;
+              applySquash(a, impSpeed * sqMul, nx, ny);
+              applySquash(b, impSpeed * sqMul, -nx, -ny);
               if (impSpeed > splashThreshold * 1.15) {
-                maybeRecordSplash(t, a, a.x + nx * a.r, a.y + ny * a.r, impSpeed, a.splashColor);
+                maybeRecordSplash(t, a, cx, cy, impSpeed, a.splashColor);
               }
             }
           }
@@ -1279,7 +1619,7 @@ export default {
         const turnDiff = Math.atan2(Math.sin(b.sqAim - b.sqDir), Math.cos(b.sqAim - b.sqDir));
         b.sqDir += turnDiff * Math.min(1, dt * 9);
 
-        if (S.uprightLogo && !trapOpen) {
+        if (S.uprightLogo && !b.isPill && !trapOpen) {
           const speed = Math.hypot(b.vx, b.vy);
           const w = clamp((uprightFast - speed) / (uprightFast - uprightCalm), 0, 1);
           const goal = Math.atan2(Math.sin(b.theta + b.turn), Math.cos(b.theta + b.turn));
@@ -1343,17 +1683,29 @@ export default {
       const kShSy = thinTrack(sampleTimes, b.syArr.map((v) => v * shadeScaleFactor), S.duration, 0.004, 3);
 
       const tag = isLogoMode
-        ? b.logoKey
+        ? (b.isPill ? b.brandLabel : b.logoKey)
         : mode === 'customText'
           ? b.label.slice(0, 14)
           : mode === 'customMedia'
             ? 'Slot ' + (b.mediaIdx + 1)
-            : 'Ball ' + (i + 1);
+            : (b.isPill ? 'Pill ' + (i + 1) : 'Ball ' + (i + 1));
 
       if (mode === 'customMedia') {
-        const bgSrc = svgDataUri(makeBallBaseSvg(b.d, b.fillColor, S.ballStyle, '', i));
+        const bgSrc = b.isPill
+          ? svgDataUri(makePillBaseSvg(b.w, b.h, b.fillColor, S.ballStyle, '', i))
+          : svgDataUri(makeBallBaseSvg(b.d, b.fillColor, S.ballStyle, '', i));
         let picBox;
-        if (S.mediaFitMode === 'fullPhoto') {
+        if (b.isPill) {
+          if (S.mediaFitMode === 'fullPhoto') {
+            picBox = { w: Math.max(24, b.w - 4), h: Math.max(20, b.h - 4), fit: 'cover', radius: Math.round((b.h - 4) / 2) };
+          } else if (S.mediaFitMode === 'circleBadge') {
+            const badgePx = Math.max(20, Math.round(b.h * clamp(S.logoScale * 1.25, 0.56, 0.86)));
+            picBox = { w: badgePx, h: badgePx, fit: 'cover', radius: Math.round(badgePx / 2) };
+          } else {
+            const logoPx = Math.max(20, Math.round(b.h * clamp(S.logoScale * 1.25, 0.54, 0.84)));
+            picBox = { w: logoPx, h: logoPx, fit: 'contain', radius: 0 };
+          }
+        } else if (S.mediaFitMode === 'fullPhoto') {
           const fullPx = Math.max(24, b.d - 2);
           picBox = { w: fullPx, h: fullPx, fit: 'cover', radius: Math.round(fullPx / 2) };
         } else if (S.mediaFitMode === 'circleBadge') {
@@ -1366,7 +1718,7 @@ export default {
         layers.push({
           key: 'ball_bg[' + i + ']',
           type: 'image',
-          name: 'Ball BG ' + (i + 1),
+          name: (b.isPill ? 'Pill BG ' : 'Ball BG ') + (i + 1),
           track: 'bbg_' + i,
           src: bgSrc,
           panX: 0,
@@ -1375,6 +1727,7 @@ export default {
           propertyKeyframes: {
             translateX: kTx,
             translateY: kTy,
+            ...(b.isPill ? { rotate: kRot } : {}),
             scaleX: kSx,
             scaleY: kSy,
             opacity: kOp,
@@ -1383,7 +1736,7 @@ export default {
         layers.push({
           key: 'ball_pic[' + i + ']',
           type: 'image',
-          name: 'Ball Media ' + (i + 1),
+          name: (b.isPill ? 'Pill Media ' : 'Ball Media ') + (i + 1),
           track: 'bpic_' + i,
           media: b.mediaIdx,
           box: picBox,
@@ -1401,16 +1754,26 @@ export default {
         });
       } else {
         let inner = '';
-        if (isLogoMode) {
-          inner = makeLogoInner(b.logoKey, b.d, S.logoScale, b.fillColor, S.ballStyle);
-        } else if (mode === 'customText') {
-          inner = makeTextInner(b.label, b.d, S.fontFamily, b.fillColor, S.ballStyle);
+        let bodySrc;
+        if (b.isPill) {
+          if (isLogoMode) {
+            inner = makePillLogoInner(b.logoKey, b.brandLabel, b.w, b.h, S.logoScale, b.fillColor, S.ballStyle, S.fontFamily);
+          } else if (mode === 'customText') {
+            inner = makePillTextInner(b.label, b.w, b.h, S.fontFamily, b.fillColor, S.ballStyle);
+          }
+          bodySrc = svgDataUri(makePillBaseSvg(b.w, b.h, b.fillColor, S.ballStyle, inner, i));
+        } else {
+          if (isLogoMode) {
+            inner = makeLogoInner(b.logoKey, b.d, S.logoScale, b.fillColor, S.ballStyle);
+          } else if (mode === 'customText') {
+            inner = makeTextInner(b.label, b.d, S.fontFamily, b.fillColor, S.ballStyle);
+          }
+          bodySrc = svgDataUri(makeBallBaseSvg(b.d, b.fillColor, S.ballStyle, inner, i));
         }
-        const bodySrc = svgDataUri(makeBallBaseSvg(b.d, b.fillColor, S.ballStyle, inner, i));
         layers.push({
           key: 'ball_body[' + i + ']',
           type: 'image',
-          name: 'Ball ' + (i + 1) + ' (' + tag + ')',
+          name: (b.isPill ? 'Pill ' : 'Ball ') + (i + 1) + ' (' + tag + ')',
           track: 'bbody_' + i,
           src: bodySrc,
           panX: 0,
@@ -1427,23 +1790,45 @@ export default {
         });
       }
 
-      layers.push({
-        key: 'ball_shade[' + i + ']',
-        type: 'image',
-        name: 'Ball 3D Shell ' + (i + 1),
-        track: 'bshd_' + i,
-        src: shadeSrc,
-        panX: 0,
-        panY: 0,
-        opacity: 100,
-        propertyKeyframes: {
-          translateX: kTx,
-          translateY: kTy,
-          scaleX: kShSx,
-          scaleY: kShSy,
-          opacity: kOp,
-        },
-      });
+      if (b.isPill) {
+        const pillShadeSrc = svgDataUri(makePillShadeOverlaySvg(b.w, b.h, S.ballStyle, S.shineStrength, i));
+        layers.push({
+          key: 'ball_shade[' + i + ']',
+          type: 'image',
+          name: 'Pill 3D Shell ' + (i + 1),
+          track: 'bshd_' + i,
+          src: pillShadeSrc,
+          panX: 0,
+          panY: 0,
+          opacity: 100,
+          propertyKeyframes: {
+            translateX: kTx,
+            translateY: kTy,
+            rotate: kRot,
+            scaleX: kSx,
+            scaleY: kSy,
+            opacity: kOp,
+          },
+        });
+      } else {
+        layers.push({
+          key: 'ball_shade[' + i + ']',
+          type: 'image',
+          name: 'Ball 3D Shell ' + (i + 1),
+          track: 'bshd_' + i,
+          src: shadeSrc,
+          panX: 0,
+          panY: 0,
+          opacity: 100,
+          propertyKeyframes: {
+            translateX: kTx,
+            translateY: kTy,
+            scaleX: kShSx,
+            scaleY: kShSy,
+            opacity: kOp,
+          },
+        });
+      }
     }
 
     // 3. Collision Splash FX (drawn on top of balls, greedily packed into non-overlapping tracks)

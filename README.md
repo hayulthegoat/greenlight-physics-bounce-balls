@@ -3,20 +3,24 @@
 Free, drop-in **Essential Script (`kind: "script"`)** preset for **GreenLight Dash Video Editor**.  
 Simulates realistic 2D-constrained rigid-body physics balls with **fixed 3D lighting & specular gloss**, **dual contact floor shadows**, **squash & stretch**, **auto-upright logos**, **collision splash FX**, **24 built-in brand icons**, and **custom image/photo sphere uploads** — zero external dependencies, works on **Free & PRO** plans.
 
-> **[Download Latest Release (`v1.0.1`)](https://github.com/hayulthegoat/greenlight-physics-bounce-balls/releases/latest)** — grab `3D-Physics-Bounce-Balls.zip` and import directly into *My presets*.
+> **[Download Latest Release (`v1.1.0`)](https://github.com/hayulthegoat/greenlight-physics-bounce-balls/releases/latest)** — grab `3D-Physics-Bounce-Balls.zip` and import directly into *My presets*.
 
 ---
 
 ## Previews
 
-| Global 14 (9:16 Vertical — Default) | Collision Splash FX (Radial Sparks) | Social Media Pack (8) | Global 14 (Ultrawide / 16:9) |
+| Pill Buttons (Matter.js Style) | Mixed (Spheres + Pills) | Global 14 (9:16 Vertical) | Collision Splash FX |
 | :---: | :---: | :---: | :---: |
-| ![Global 14 9:16](assets/preview-vertical-9x16.png) | ![Collision Splash FX](assets/preview-splash.png) | ![Social Media 8](assets/preview-social8.png) | ![Global 14](assets/preview-global14.png) |
+| ![Pill Buttons 9:16](assets/preview-pill-brands.png) | ![Mixed Vivid 9:16](assets/preview-mixed-vivid.png) | ![Global 14 9:16](assets/preview-vertical-9x16.png) | ![Collision Splash FX](assets/preview-splash.png) |
 
 ---
 
 ## Key Features
 
+- **3 Body Shapes (`Body Shape` — New in `v1.1.0`)**:
+  - `Spheres (Circles)` — Classic 3D glossy physics balls (default)
+  - `Pill Buttons (Matter.js Style)` — Horizontally elongated capsule badges with rigid-body end-cap torque physics, auto-sized width (`Pill Width`), brand **icon + name** or custom text labels
+  - `Mixed (Spheres + Pills)` — Tumbling mix of spheres and rounded pill buttons
 - **24 Built-In Brand Logos** (Crisp inline vector SVGs, no internet required):
   - **Google (7)**: Google, Google Maps, Google Business, YouTube, Google Shopping, Google Lens, Waze
   - **AI Models (7)**: ChatGPT, Gemini, Claude, Perplexity, Copilot, Meta AI, Grok
@@ -63,6 +67,7 @@ See **[How-To-Install.md](How-To-Install.md)** for full options, custom upload g
 
 ## Changelog
 
+- **`v1.1.0`** — Added **Matter.js-style Pill Buttons (`Pill`) & `Mixed` mode** (`Body Shape` + `Pill Width`), featuring capsule-to-capsule / capsule-to-sphere rigid-body physics with end-cap rotational torque, projected shadow width, brand **icon + label** pills, auto-sized text pills, and 3D capsule shading. Verified with 9:16 real renders and zero warnings.
 - **`v1.0.1`** — Rebuilt default prebuilt bundle for **9:16 (`1080×1920`)** (`tx=[-522, 522]`, `shadowY=844.8`), fixing horizontal overflow and floating floor height caused by the previous `1920×816` prebuild. Removed hardcoded `recipe.frame` / `recipe.duration` locks so other aspect ratios auto re-simulate on any option change. Added 9:16 preview still and updated `How-To-Install.md`.
 - **`v1.0.0`** — Initial release: 24 built-in brand logos, 8-tab compact Essential UI (`showIf`), Quick Brand Select macros, custom image upload (3 fit styles), 4 collision splash FX, 3 launch motions, and 4 3D materials.
 
@@ -83,5 +88,6 @@ Released under the [MIT License](LICENSE). Third-party brand logos and trademark
 - **원클릭 전체선택 / 전체해제 (`Quick Brand Select`)**: `Global 14` / `Social 8` / `Global All 22` / `Select All (24)` / `Clear All (0)`
 - **커스텀 이미지 자동 업로드**: 최대 24장 업로드 시 자동 교체 (`Logo` / `Full-Bleed Photo Sphere` / `Framed Circle Photo`)
 - **충돌 튀김 FX & 발사 모드**: `Radial Sparks` / `Droplets` / `Shockwave Ring` / `Pop Stars` + `Top Drop` / `Bottom Fountain` / `Side Toss` + `Mid-Air Pop`
-- **버전 변경 (v1.0.1)**: 기본 프리빌드를 **9:16 (`1080×1920`)** 기준으로 재빌드하여 화면 밖 이탈·바닥 높이 불일치 문제 수정 및 `recipe.frame`/`duration` 고정 락 제거(16:9 등 타 비율에서는 옵션 1회 변경 시 현재 캔버스에 맞춰 자동 재시뮬레이션).
+- **알약 버튼 / 혼합 모드 (`v1.1.0` 신규)**: `Body Shape` 옵션으로 **기본 공(`Spheres`) / Matter.js 스타일 알약 버튼(`Pill Buttons`) / 혼합(`Mixed`)** 즉시 전환 + `Pill Width` 가로 길이 조절
+- **버전 변경 (`v1.1.0`)**: 캡슐↔캡슐/구 강체 충돌(토크 회전) + 브랜드 아이콘+텍스트 알약 + 3D 캡슐 쉐이딩 + 그림자 폭 실시간 연동 추가.
 - **설치**: [Releases](https://github.com/hayulthegoat/greenlight-physics-bounce-balls/releases/latest)에서 `3D-Physics-Bounce-Balls.zip` 다운로드 → `Presets → My presets → Import` → **루트 타임라인**에 드래그 (`Edit sequence` 내부 중첩 금지). 상세 안내는 [How-To-Install.md](How-To-Install.md) 참고.
