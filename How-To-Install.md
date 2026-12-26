@@ -1,4 +1,4 @@
-# 3D Physics Bounce Balls — How to Install & Use
+# 3D Physics Bounce Balls (v1.0.1) — How to Install & Use
 
 Drop-in, physics-simulated 3D glossy balls with **24 built-in brand logos**, **compact tabbed Essential panel**, **one-click Select All / Clear All**, **custom image/photo sphere uploads**, **collision splash FX**, and **zero external dependencies** (works on **Free & PRO** plans of GreenLight Dash).
 
@@ -66,14 +66,21 @@ Visible across Tabs 1–5, **`Quick Brand Select`** switches all 24 brand checkb
 - **`Mid-Air Trampoline Pop`**: Launches all settled balls upward once mid-clip
 - **`Ball Content → Text Balls`**: Uses **`Text Ball Labels`** (1 line = 1 ball, e.g. `SEO`, `AI`, `FAST`, `PRO`)
 - **`Trapdoor Floor Exit`**: Drops the floor near the end so the pile clears cleanly
-- **Format**: Transparent overlay, works in **9:16 (1080×1920)** & **16:9 (1920×1080)**, `4s–20s`, **Free & PRO**
+- **Format**: Transparent overlay, `4s–20s`, **Free & PRO**
+
+### Aspect Ratio / Resolution Guide
+- **9:16 (`1080×1920`, Shorts / Reels)**: Default prebuilt bundle matches **9:16** right out of the box — drop it onto the root timeline and play immediately.
+- **16:9 (`1920×1080`) or other aspect ratios**: No hardcoded `recipe.frame` lock. After dropping onto the root timeline, change **any single option** in the Essential panel (e.g. `Random Seed` or `Ball Count`) once to auto re-simulate physics for your current canvas size.
 
 ---
 
 ## 한국어 간단 요약
 
-1. **설치**: `Video Editor → Presets → My presets → Import`에서 **`3D-Physics-Bounce-Balls.zip`** 선택 후 **루트 타임라인**에 드래그 (`Edit sequence` 내부 중첩 금지).
-2. **압축 가상 탭**: 최상단 **`Panel Section`**으로 8개 탭을 전환해 필요한 2~11개 옵션만 깔끔하게 표시.
-3. **전체선택 / 전체해제**: **`Quick Brand Select`** 한 번으로 `Select All (24)` / `Clear All (0)` / `Global 14` / `Social 8` / `Global All 22` / `Google` / `AI` / `Korea` 즉시 일괄 전환. 이후 각 브랜드 탭 스위치로 미세 조정 가능.
-4. **내 이미지 업로드**: `1. Content & Upload`의 `Custom Images (up to 24)`에 올리면 **`Auto-Use Uploaded Images`**(기본 ON)로 자동 반영. `Logo on 3D Ball` / `Full-Bleed Photo Sphere` / `Framed Circle Photo` 3종 지원.
-5. **충돌 튀김 FX & 호환**: `Radial Sparks` / `Droplets` / `Shockwave Ring` / `Pop Stars` + `Top Drop` / `Bottom Fountain` / `Side Toss` + `Mid-Air Pop`. 무료/PRO 전 플랜 지원.
+1. **설치 (v1.0.1)**: `Video Editor → Presets → My presets → Import`에서 **`3D-Physics-Bounce-Balls.zip`** 선택 후 **루트 타임라인**에 드래그 (`Edit sequence` 내부 중첩 금지).
+2. **해상도 / 비율 자동 적응**:
+   - **9:16 (`1080×1920`)**: 기본 프리빌드가 9:16에 맞춰져 있어 드래그 직후 바로 재생 가능.
+   - **16:9 (`1920×1080`) 등 다른 비율**: `recipe.frame` 고정 락이 제거되어 있으므로, Essential 패널에서 아무 옵션(`Random Seed`·`Ball Count` 등)을 **1회 변경**하면 현재 캔버스 크기에 맞춰 즉시 자동 재시뮬레이션됨.
+3. **압축 가상 탭**: 최상단 **`Panel Section`**으로 8개 탭을 전환해 필요한 2~11개 옵션만 깔끔하게 표시.
+4. **전체선택 / 전체해제**: **`Quick Brand Select`** 한 번으로 `Select All (24)` / `Clear All (0)` / `Global 14` / `Social 8` / `Global All 22` / `Google` / `AI` / `Korea` 즉시 일괄 전환. 이후 각 브랜드 탭 스위치로 미세 조정 가능.
+5. **내 이미지 업로드**: `1. Content & Upload`의 `Custom Images (up to 24)`에 올리면 **`Auto-Use Uploaded Images`**(기본 ON)로 자동 반영. `Logo on 3D Ball` / `Full-Bleed Photo Sphere` / `Framed Circle Photo` 3종 지원.
+6. **충돌 튀김 FX & 호환**: `Radial Sparks` / `Droplets` / `Shockwave Ring` / `Pop Stars` + `Top Drop` / `Bottom Fountain` / `Side Toss` + `Mid-Air Pop`. 무료/PRO 전 플랜 지원.
